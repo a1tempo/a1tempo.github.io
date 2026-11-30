@@ -111,7 +111,7 @@
   }
 
   // A box of paragraphs, then a bulleted list, then any images.
-  function sectionBox({ title, paragraphs, items, images }) {
+  function sectionBox({ title, paragraphs, items, images, wide }) {
     const parts = (paragraphs || []).map((text) => el("p", "", text));
     if (items && items.length) {
       const list = el("ul", "points");
@@ -119,7 +119,8 @@
       parts.push(list);
     }
     if (images && images.length) {
-      const gallery = el("div", "gallery");
+      // wide: one image per row, for charts whose labels need the full width.
+      const gallery = el("div", wide ? "gallery is-wide" : "gallery");
       gallery.append(...images.map(imageFigure));
       parts.push(gallery);
     }

@@ -34,7 +34,8 @@ window.SITE = {
 //   facts        more rows for the info box (array of {label, value})
 //   stats        headline numbers (array of {value, label})
 //   diagram      an ASCII drawing ({title, text})
-//   sections     more boxes after the README (array of {title, paragraphs, items, images})
+//   sections     more boxes after the README (array of {title, paragraphs, items, images,
+//                wide}); wide shows one image per row, for charts
 //   images (array of {src, alt, caption}), code ({title, text})
 window.PROJECTS = [
   {
@@ -701,13 +702,157 @@ window.PROJECTS = [
     }
   },
   {
-    slug: "sample-project-05",
-    title: "Sample_Project_05",
-    tagline: "One line on what this project does.",
-    start: "2024-08",
-    end: "2024-12",
-    stack: ["Tool"],
-    description: ["Placeholder. What was the problem, what did you build, and how did it turn out?"],
+    slug: "lm-sdc-detectors",
+    title: "LM_SDC_Detectors",
+    tagline: "Can a small language model catch silent data corruption in an edge CNN? A bit-flip study on a ResNet-18 satellite classifier, comparing Qwen3 detectors with classical ones on a Raspberry Pi 5.",
+    start: "2026-10",
+    role: "Fault injection, classical detectors, evaluation and Pi overhead measurement",
+    facts: [
+      {
+        label: "team",
+        value: "with Reem Shehayib and Micah Brody, Notre Dame"
+      }
+    ],
+    stack: [
+      "Python",
+      "PyTorch",
+      "PyTorchFI",
+      "LiteRT / TFLite",
+      "llama.cpp",
+      "Qwen3",
+      "scikit-learn",
+      "Raspberry Pi 5",
+      "pytest"
+    ],
+    links: [
+      {
+        label: "source on GitHub",
+        href: "https://github.com/a1tempo/lm-sdc-detectors"
+      }
+    ],
+    stats: [
+      {
+        value: "0.999",
+        label: "AUROC, boosted trees (white-box)"
+      },
+      {
+        value: "~13 ms",
+        label: "added per run by that detector"
+      },
+      {
+        value: "0.99",
+        label: "AUROC, LM probe (Qwen3-0.6B)"
+      },
+      {
+        value: "2.5–11 s",
+        label: "added per run by the LM probe"
+      },
+      {
+        value: "55,036",
+        label: "faulty runs evaluated"
+      },
+      {
+        value: "27,000",
+        label: "EuroSAT images"
+      }
+    ],
+    description: [
+      "Radiation and hardware faults can flip bits inside a neural network while it runs. Most flips change nothing or crash loudly, but some silently change the answer. These silent data corruptions (SDCs) are the dangerous ones. This project asks whether a small language model, given the same observations as a classical detector, can catch them as well, and at what cost on edge hardware.",
+      "The monitored model is a ResNet-18 that classifies EuroSAT satellite images into 10 land-cover classes, like an Earth-observation satellite would on board. Every run flips one bit, and every detector scores every run. In our results, simple classical detectors match or beat the language models, at a small fraction of the cost."
+    ],
+    diagram: {
+      title: "how the study works",
+      text: "+-------------------------- the study ---------------------------+\n|                                                                |\n| EuroSAT image -> ResNet-18 (land-cover classifier)             |\n|                                                                |\n| flip one bit per run, in a weight or an activation             |\n|         |                                                      |\n|         v                                                      |\n| compare with the fault-free run on the same image              |\n|    masked   prediction unchanged                               |\n|    SDC      prediction silently changed     <- the target      |\n|    crash    error or non-finite output                         |\n|         |                                                      |\n|         v                                                      |\n| observations   black-box: top-1 probability, entropy           |\n|                white-box: + min, max, mean, std at 6 layers    |\n|         |                                                      |\n|         v                                                      |\n| detectors score every run                                      |\n|    classical  sanity, entropy, range, quantile,                |\n|               logistic regression, boosted trees               |\n|    language   Qwen3 0.6B / 1.7B: single-pass, generative,      |\n|    model      and a probe on its hidden state                  |\n|         |                                                      |\n|         v                                                      |\n| AUROC, recall at 5% false alarms, cost on the Pi 5             |\n|                                                                |\n+----------------------------------------------------------------+"
+    },
+    sections: [
+      {
+        title: "my part",
+        paragraphs: [
+          "The study is a team of three. Reem and I own fault injection, the classical detectors and overhead measurement. Micah owns the language-model detectors, and the ResNet-18 comes from Reem's earlier work."
+        ],
+        items: [
+          "Fault injection: single bit flips in FP32 weights (persistent) and activations (transient), sampled by sign, exponent and mantissa bit and by layer.",
+          "A resumable campaign that can be stopped at any time. Before saving each batch it checks that the weights are bit-for-bit restored.",
+          "Labelling each faulty run against the fault-free run on the same image: masked, SDC or crash.",
+          "Observation statistics at 6 points in the network, and normal ranges computed from fault-free runs.",
+          "Classical detectors: a sanity check, entropy, range and quantile checks, logistic regression and boosted trees.",
+          "Evaluation: AUROC and recall at 5% false alarms, with 95% bootstrap intervals over images, broken down by fault site, bit and layer, plus all the figures on this page.",
+          "Overhead on the Raspberry Pi 5: the time and memory each detector adds to one classification."
+        ]
+      },
+      {
+        title: "detection quality",
+        paragraphs: [
+          "On the same runs, the white-box classical detectors are the strongest. Boosted trees reach an AUROC of 0.999. The language-model probe, a logistic regression on Qwen3's hidden state, comes close at about 0.99. Asking the language model directly (single-pass) does no better than chance or worse: 0.14 black-box and 0.64 white-box."
+        ],
+        wide: true,
+        images: [
+          {
+            src: "assets/sdc/auroc-classical-vs-lm.webp",
+            alt: "Dot plot of AUROC for each detector, white-box and black-box, with 95% intervals. Boosted trees, logistic regression and the LM probe sit near 1.0, and LM single-pass sits far below 0.5.",
+            caption: "AUROC of every detector on the same runs. 0.5 is chance."
+          },
+          {
+            src: "assets/sdc/roc-classical-vs-lm.webp",
+            alt: "ROC curves for black-box and white-box detectors on the 400-run evaluation subset. Boosted trees and the LM probe rise steeply near zero false alarms, while LM single-pass follows the chance line.",
+            caption: "ROC curves on the 400-run language-model subset."
+          }
+        ]
+      },
+      {
+        title: "cost on the Raspberry Pi 5",
+        paragraphs: [
+          "One ResNet-18 classification takes about 73 ms on the Pi's CPU. The classical detectors add 0.05–13 ms. The language-model detectors add seconds to minutes, so even the 0.6B probe costs about 35–146 times one classification, and needs about 1.7 GB of memory against 0.5 GB."
+        ],
+        wide: true,
+        images: [
+          {
+            src: "assets/sdc/overhead.webp",
+            alt: "Two charts: detection quality against time added per run on a log scale, and the cost of every detector. Classical detectors cluster at under 15 ms, and language-model detectors at 1 second and above.",
+            caption: "Quality against cost on the Pi 5, CPU only, no fan."
+          }
+        ]
+      },
+      {
+        title: "where detectors miss",
+        items: [
+          "Mantissa flips caused no SDCs. In the evaluation split, every SDC came from an exponent bit (723) or the sign bit (44).",
+          "The range check struggles with sign flips (AUROC 0.79) and with faults in the final fully connected layer (0.80), where a flip changes the answer without pushing any value out of its normal range.",
+          "31 SDCs stayed inside the normal ranges entirely. The range check can't see them, but the learned detectors and the LM probe still catch most of them.",
+          "More training data barely helps: the learned detectors level off at 1–2 faults per image."
+        ],
+        wide: true,
+        images: [
+          {
+            src: "assets/sdc/strata.webp",
+            alt: "AUROC by fault site (activation, weight) and by flipped bit (exponent, sign) for boosted trees, logistic regression and range check. The range check drops to about 0.79 on sign flips.",
+            caption: "By fault site and by flipped bit."
+          },
+          {
+            src: "assets/sdc/layers.webp",
+            alt: "AUROC by faulted layer from conv1 to fc. All three detectors stay near 1.0 until fc, where the range check falls to about 0.80.",
+            caption: "By faulted layer, with the number of SDCs per layer."
+          },
+          {
+            src: "assets/sdc/data-size.webp",
+            alt: "AUROC against faults per image used for training, from 1 to 10. All four lines are nearly flat.",
+            caption: "Detection quality against the amount of training data."
+          }
+        ]
+      },
+      {
+        title: "what's next",
+        items: [
+          "Finish the language-model runs on the Pi for the 1.7B model, which were only timed on a few runs.",
+          "Final-layer checksums and redundant execution as stronger baselines, and an INT8 version of the classifier.",
+          "The poster and final paper: \"Can Small Language Models Detect Silent Data Corruption on the Edge? An Evaluation on an Embedded CNN.\""
+        ]
+      }
+    ],
+    code: {
+      title: "flipping one bit",
+      text: "# src/sdc/injection/bitflip.py\n# FP32: bit 31 = sign, bits 30..23 = exponent, 22..0 = mantissa\n\nBIT_GROUP_POSITIONS = {\n    BitGroup.SIGN: [31],\n    BitGroup.EXPONENT: list(range(23, 31)),\n    BitGroup.MANTISSA: list(range(0, 23)),\n}\n\ndef flip_bit_fp32(value, bit_position):\n    \"\"\"Return value with one bit flipped: view as uint32,\n    XOR, view back. Keeps NaN payloads intact.\"\"\"\n    bits = np.array(value, dtype=np.float32).view(np.uint32)\n    flipped = bits ^ np.uint32(1 << bit_position)\n    return flipped.view(np.float32)[()]"
+    }
   },
   {
     slug: "sample-project-06",
