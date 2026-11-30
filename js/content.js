@@ -977,6 +977,177 @@ window.PROJECTS = [
       }
     ]
   },
+  {
+    slug: "salamander-robot",
+    title: "Salamandude_Er",
+    tagline: "A 3D-printed, salamander-inspired robot with seven servos, built to test whether bending the spine like a real salamander helps it travel farther.",
+    start: "2024-01",
+    end: "2024-05",
+    role: "Electronics and control, movement code, mechanical design and CAD, experiments and analysis",
+    facts: [
+      {
+        label: "team",
+        value: "with Javier Garcia-Renteria"
+      }
+    ],
+    stack: [
+      "C++ (Arduino)",
+      "Arduino MKR Zero",
+      "Dynamixel XL330-M288-T",
+      "Dynamixel MKR Shield",
+      "MPU-6050 IMU",
+      "SolidWorks",
+      "3D printing (ABS)"
+    ],
+    links: [
+      {
+        label: "source on GitHub",
+        href: "https://github.com/a1tempo/Salamandude-er"
+      }
+    ],
+    stats: [
+      {
+        value: "7",
+        label: "Dynamixel servos"
+      },
+      {
+        value: "44.75 in",
+        label: "average run, flat, 0° spine arc"
+      },
+      {
+        value: "35.3 in",
+        label: "best average on the incline"
+      },
+      {
+        value: "3",
+        label: "spine arcs tested: 0°, 20°, 35°"
+      },
+      {
+        value: "15",
+        label: "timed trials"
+      },
+      {
+        value: "2",
+        label: "people on the team"
+      }
+    ],
+    description: [
+      "Salamanders move in a wave: the spine bends side to side so each leg can reach farther. Salamandude-Er is a robot built to copy that motion and test it. Three servos bend the torso, four more drive the legs, and an IMU on the head records the robot's angle as it climbs.",
+      "We expected more spine bend to mean more distance. The opposite happened: with the spine held straight, the robot went about twice as far on flat ground and more than four times as far up an incline. This was a two-person project, and I worked on every part of it: the CAD and printing, the electronics, the movement code and the experiments."
+    ],
+    diagram: {
+      title: "distance by spine arc",
+      text: "+--------------------------- results ----------------------------+\n|                                                                |\n| average distance per run, in inches (3 trials each)            |\n|                                                                |\n| flat     0°  ##############################  44.75             |\n| flat    20°  ################                23.17             |\n| flat    35°  #############                   19.00             |\n| incline  0°  ########################        35.33             |\n| incline 20°  #####                            7.68             |\n|                                                                |\n| same programmed steps and timing every run; only the spine     |\n| arc changes. Less arc went farther on both surfaces.           |\n|                                                                |\n+----------------------------------------------------------------+"
+    },
+    sections: [
+      {
+        title: "mechanical design",
+        paragraphs: [
+          "Every part was modelled in SolidWorks and printed in ABS, which is stiff enough to carry the electronics and take the ground."
+        ],
+        items: [
+          "A front hub holds the electronics and two leg servos, and a back hub holds the other two.",
+          "Two middle torso segments join them through the spine servos. The servos are screwed in at the top and clip into a round bulge at the bottom, so they rotate freely.",
+          "The legs are shaped like golf club heads for grip, and slot into adapters screwed onto the servo horns.",
+          "The result is light enough that the leg servos carry it easily."
+        ],
+        images: [
+          {
+            src: "assets/salamander/cad-model.webp",
+            alt: "SolidWorks assembly of the robot with labels: back torso hub, middle torso, front torso hub, leg connector and leg.",
+            caption: "The full CAD assembly."
+          },
+          {
+            src: "assets/salamander/cad-front-hub.webp",
+            alt: "Red CAD model of the front torso hub, an open box with servo mounting holes.",
+            caption: "Front torso hub."
+          },
+          {
+            src: "assets/salamander/cad-middle-torso.webp",
+            alt: "Red CAD model of a middle torso segment.",
+            caption: "Middle torso segment."
+          },
+          {
+            src: "assets/salamander/cad-leg.webp",
+            alt: "Grey CAD model of the golf-club-shaped leg.",
+            caption: "Golf-club leg."
+          },
+          {
+            src: "assets/salamander/cad-leg-adapter.webp",
+            alt: "Grey CAD model of the round leg adapter with four slots.",
+            caption: "Leg-to-servo adapter."
+          }
+        ]
+      },
+      {
+        title: "electronics and control",
+        items: [
+          "An Arduino MKR Zero with a Dynamixel MKR Shield drives seven Dynamixel XL330-M288-T servos: three in the spine and four for the legs.",
+          "An MPU-6050 IMU, with a 3-axis accelerometer and gyroscope, sits at the head.",
+          "Power came from a 12 V, 5 Ah lead-acid battery. Two 9 V batteries in parallel couldn't supply enough current, and the battery was too heavy to carry, so it stayed off the robot during tests.",
+          "Commands arrive as single characters over USB serial. Each character runs a movement routine, so different gaits could be tested one at a time.",
+          "Every routine starts from a neutral pose, with the spine straight at 180° and the legs down. It then turns the spine segments, 20° each, while the legs sweep for two seconds, and returns to the neutral pose.",
+          "The IMU logged pitch and roll during the incline trials, which we used afterwards to check the robot's posture on the slope."
+        ],
+        images: [
+          {
+            src: "assets/salamander/electronics.webp",
+            alt: "Close-up of the front hub: the Arduino MKR Zero on the Dynamixel shield, held in foam, with the IMU board mounted below.",
+            caption: "The front hub: Arduino, Dynamixel shield and IMU."
+          },
+          {
+            src: "assets/salamander/robot.webp",
+            alt: "The finished robot on a tray: black printed torso and four golf-club legs, with wires running to the electronics.",
+            caption: "The finished robot."
+          }
+        ]
+      },
+      {
+        title: "experiments",
+        paragraphs: [
+          "Each trial ran the same programmed steps with the same timing, starting from the neutral pose, and only the spine's arc changed. We measured the distance from the robot's front before and after, on carpet and on a cloth-covered inclined table."
+        ],
+        items: [
+          "Flat ground, three arcs, three trials each: 0° averaged 44.75 in, 20° averaged 23.2 in, and 35° averaged 19 in.",
+          "Incline, two arcs, three trials each: 0° averaged 35.3 in and 20° averaged 7.7 in.",
+          "With more arc, the robot drifted sideways and slipped more, especially on the incline.",
+          "The likely cause: every leg used a right-facing golf club, which pushed unevenly. The legs also lacked friction, and there was no tail for balance."
+        ],
+        images: [
+          {
+            src: "assets/salamander/test-flat.webp",
+            alt: "The robot on patterned carpet, seen from above, during a flat-ground trial.",
+            caption: "A flat-ground trial on carpet."
+          },
+          {
+            src: "assets/salamander/test-incline.webp",
+            alt: "The robot on a cloth-covered inclined table during an incline trial.",
+            caption: "An incline trial on the covered table."
+          }
+        ]
+      },
+      {
+        title: "what's next",
+        items: [
+          "Left-facing legs for the left side, so the robot pushes evenly and walks straight.",
+          "A smoother gait that flows from one side to the other without stopping to reset between steps.",
+          "A lighter battery that fits inside the body, so the robot can run untethered.",
+          "A tail for balance, and in the end, sealed electronics so it can swim like a real salamander."
+        ],
+        images: [
+          {
+            src: "assets/salamander/tail-sketch.webp",
+            alt: "Hand sketch titled 'Flipper as tail', showing a soft-material flipper attached to a rigid segment that swings side to side.",
+            caption: "An early sketch for a soft flipper tail."
+          }
+        ]
+      }
+    ],
+    code: {
+      title: "spine wave test",
+      text: "// Salamander.cpp: an early test of the spine wave. Three\n// Dynamixel servos follow the same sine wave around 180°.\n\nconst float amplitude = 30.0;  // swing either side, degrees\nconst float offset = 180.0;    // straight spine\nconst float frequency = 0.4;   // Hz\nconst int updateTime = 10;     // ms between updates\n\nvoid loop() {\n  static unsigned long prevTime = 0;\n  unsigned long currentTime = millis();\n  if (currentTime - prevTime >= updateTime) {\n    prevTime = currentTime;\n    float t = millis() / 1000.0;\n    float angle = offset\n      + amplitude * sin(2 * PI * frequency * t);\n    dxl.setGoalPosition(DXL_ID, angle, UNIT_DEGREE);\n    dxl.setGoalPosition(DXL_ID2, angle, UNIT_DEGREE);\n    dxl.setGoalPosition(DXL_ID3, angle, UNIT_DEGREE);\n  }\n}"
+    }
+  },
 ];
 
 // Newest first: ongoing projects, then by end date, then by start date.
