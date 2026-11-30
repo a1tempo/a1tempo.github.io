@@ -530,13 +530,175 @@ window.PROJECTS = [
     }
   },
   {
-    slug: "sample-project-04",
-    title: "Sample_Project_04",
-    tagline: "One line on what this project does.",
-    start: "2025-01",
-    end: "2025-05",
-    stack: ["Tool", "Tool"],
-    description: ["Placeholder. What was the problem, what did you build, and how did it turn out?"],
+    slug: "crater-detection-orbiter",
+    title: "Crater_Detection_Orbiter",
+    tagline: "An orbiter-style camera on a Raspberry Pi 5 that scans a printed Mars map, classifies each patch on a Hailo-8 NPU, and keeps only the frames with craters. Then it tests how the system holds up when bits flip.",
+    start: "2026-09",
+    role: "Camera motion and scanning system, fault injection, test suite",
+    facts: [
+      {
+        label: "team",
+        value: "EfficientRAAM: with Reem Shehayib, Michael Bai and Arnav Cherukuthota"
+      },
+      {
+        label: "course",
+        value: "CSE 60685 Machine Learning for Embedded Systems, University of Notre Dame"
+      }
+    ],
+    stack: [
+      "Python",
+      "Raspberry Pi 5",
+      "Hailo-8 (AI HAT+)",
+      "MobileNetV2",
+      "TFLite / ONNX / HEF",
+      "picamera2",
+      "PCA9685 over I²C",
+      "pytest"
+    ],
+    links: [
+      {
+        label: "source on GitHub",
+        href: "https://github.com/a1tempo/main-orbiter"
+      },
+      {
+        label: "classifier (Reem Shehayib)",
+        href: "https://github.com/reemshehayib/mars-landmark-classification"
+      }
+    ],
+    stats: [
+      {
+        value: "~2.2 ms",
+        label: "per inference on the Hailo-8"
+      },
+      {
+        value: "8",
+        label: "Mars landmark classes"
+      },
+      {
+        value: "0.40 mm",
+        label: "per pixel at 1.5 m"
+      },
+      {
+        value: "99%",
+        label: "answers unchanged, 1-bit output faults"
+      },
+      {
+        value: "110",
+        label: "hardware-free unit tests"
+      },
+      {
+        value: "4",
+        label: "people on the team"
+      }
+    ],
+    description: [
+      "On a spacecraft, sending every image back to Earth is slow and expensive, so the useful work is deciding on board which frames matter. This project simulates that on a desk. A camera on a pan-tilt mount walks across a printed map of Mars, a MobileNetV2 classifier runs on a Hailo-8 NPU attached to a Raspberry Pi 5, and the system saves a photo only when it finds a crater.",
+      "Because radiation in orbit can flip bits in memory, we also inject bit flips into the data going into and out of the NPU, live, and measure how often the answer changes. This is a team project of four for a graduate course. I built the camera motion and scanning system and the live fault-injection tools, and wrote the test suite and demo documentation."
+    ],
+    diagram: {
+      title: "how the scan works",
+      text: "+-------------------------- board scan --------------------------+\n|                                                                |\n| once:  teach the board corners -> measure the servo step       |\n|        -> plan a grid of squares that covers the board         |\n|                                                                |\n| scan   at each stop, in a snake pattern:                       |\n|        move pan/tilt -> wait until the image is still          |\n|        -> crop 0.2 of the frame -> grayscale 224 x 224         |\n|        -> MobileNetV2 on the Hailo-8 (~2.2 ms)                 |\n|        crater score >= 0.15  ->  point of interest             |\n|                                                                |\n| revisit  nearest point of interest first:                      |\n|        re-aim -> watch until the score settles                 |\n|        -> search nearby squares, re-aim at the best            |\n|        score >= threshold  ->  save the photo                  |\n|        otherwise           ->  log a near miss                 |\n|                                                                |\n+----------------------------------------------------------------+"
+    },
+    sections: [
+      {
+        title: "hardware",
+        items: [
+          "Raspberry Pi 5 with the Raspberry Pi AI HAT+, a 26 TOPS Hailo-8 NPU on PCIe.",
+          "A camera on a two-servo pan-tilt bracket, driven by a PCA9685 servo board over I²C.",
+          "The driver talks to the PCA9685 directly through the I²C bus, so it needs no GPIO library and never touches the pins the AI HAT+ uses.",
+          "The servos run from their own 5–6 V supply. Taking servo current from the Pi's 5 V rail, which the NPU already loads, caused brown-outs.",
+          "The board is a set of printed HiRISE images about 1.5 m from the camera, where it resolves at about 0.40 mm per pixel."
+        ],
+        images: [
+          {
+            src: "assets/orbiter/hardware.webp",
+            alt: "The Raspberry Pi 5 with the AI HAT+, and a camera on a pan-tilt bracket on top of a small box.",
+            caption: "The Pi 5 with the AI HAT+, and the camera on its pan-tilt mount."
+          },
+          {
+            src: "assets/orbiter/demo-setup.webp",
+            alt: "Diagram of the setup: a camera on a pan-tilt gimbal above an enclosure, aimed at a printed planetary map with craters, scanning it row by row.",
+            caption: "The setup as planned in our proposal: the gimbal walks the camera across the map."
+          }
+        ]
+      },
+      {
+        title: "the classifier",
+        paragraphs: [
+          "Reem led the model. It is a MobileNetV2 trained on the HiRISE Mars landmark dataset, with a TFLite baseline, exported to ONNX and compiled to HEF to run on the Hailo-8."
+        ],
+        items: [
+          "Eight classes: crater, bright dune, dark dune, slope streak, impact ejecta, spider, swiss cheese and other.",
+          "Each frame is cut to a centred square, turned to grayscale, resized to 224 x 224 and passed to the NPU as 8-bit values.",
+          "Averaging the last few predictions keeps the label from flickering."
+        ],
+        images: [
+          {
+            src: "assets/orbiter/hirise-craters.webp",
+            alt: "Three grayscale HiRISE images of Martian craters.",
+            caption: "Crater samples from the HiRISE dataset the model was trained on."
+          }
+        ]
+      },
+      {
+        title: "camera motion and scanning (my part)",
+        items: [
+          "Wrote the PCA9685 servo driver: angle limits, pulse calibration, smooth eased moves, and waiting until the mount settles.",
+          "Built pantilt, a command-line tool with separate commands for checking the hardware, aiming, raster scans, live classification and cleanup, all sharing one config file.",
+          "Laid the scan grid out in millimetres on the board and converted it to pan and tilt angles, correcting for the tilt axis being turned by the pan. Even steps in angle aren't even steps across a flat board.",
+          "Built the gated survey: step to a tile, wait until two frames match, classify, and save the image only if the crater score clears a threshold. Every tile is logged with all eight probabilities, so the threshold can change later without rescanning.",
+          "Then rebuilt it into a two-stage scan. The first pass walks the whole board and flags likely craters. The second goes back to each one, re-aims at the best-scoring square, and keeps watching until the score settles before taking a photo.",
+          "Teach and calibrate commands: mark the board's corners once, and measure how far a 5° servo step moves the image so the squares tile the board with no gaps.",
+          "Diagnostic tools: a live view of the exact 224 x 224 image the model sees, and an offline classifier for saved images."
+        ],
+        images: [
+          {
+            src: "assets/orbiter/live-view.webp",
+            alt: "Live camera view of the printed crater board with a red box around the square being judged, the model's 224 x 224 input in the corner, and an overlay reading class other 77.6%, 14 fps, hailo 2.3 ms.",
+            caption: "The live view: the square being judged, the model's input and its top three answers."
+          },
+          {
+            src: "assets/orbiter/scan-overview.webp",
+            alt: "Overview image of the whole board with the scan outline, the stops, and green and orange boxes around revisited spots.",
+            caption: "A run's overview: scan stops, saved craters (green) and near misses (orange)."
+          },
+          {
+            src: "assets/orbiter/gui.webp",
+            alt: "A monitor showing the pan-tilt window with the camera view and control buttons, with the camera and Pi in front of it.",
+            caption: "The graphical control window, built by Michael, that I extended for board scans and fault runs."
+          }
+        ]
+      },
+      {
+        title: "fault injection",
+        paragraphs: [
+          "A single event upset is a bit flipped by radiation, which can corrupt the data an NPU reads or produces. With Reem, I designed live fault injection that leaves the compiled model untouched. Bits are flipped in the 8-bit image going into the Hailo-8 or in its raw 8-bit output, and every frame is also run clean, so each faulty answer is compared with the correct answer on the same image."
+        ],
+        items: [
+          "Tools: pantilt fi for live aiming with the clean and faulty answers side by side, a raster scan with faults, and board-scan --fault for a full scan.",
+          "Metrics I defined: how often the answer changed, agreement with the clean model, confidence change, accuracy against a true label, craters found or lost, and sensitivity by bit position.",
+          "1 bit flipped in the output: 1.0% of 867 frames changed answer, and the clean answer's confidence dropped by 0.8 points on average.",
+          "2 bits in the output: 14.5% of 484 frames changed. Most changes came from bit 7, which moves a class score by half.",
+          "1 bit in the input image: 11.2% of 456 frames changed. Even bit 0, a change of 1 in one pixel, changed 7.5%, a sign that those frames were already close to the decision boundary.",
+          "Most changed answers swapped between crater and other, the frames where the model was least sure.",
+          "These are first runs, aimed at different parts of the board with different clean confidence, so they aren't directly comparable yet.",
+          "Reem's experiments on the compiled model itself found rare catastrophic weights: one bit in a depthwise convolution cost 66 points of accuracy."
+        ]
+      },
+      {
+        title: "what's next",
+        items: [
+          "Model confidence on the printed board is lower than on the original images, because lighting, focus, print quality and scale all differ. Cropping to 0.2 of the frame raised crater confidence by about 5–10%.",
+          "Next: find where confidence is lost, improve lighting and focus, average predictions over rotations, and fine-tune the model on camera images using Cloud TPUs before recompiling it for the Hailo-8.",
+          "Repeat the fault benchmarks once confidence improves, on the same scene with a true label, over more frames and several random seeds.",
+          "Measure the cost of inference with the Pi's built-in power monitor by running the same scan three times: model off, gated, and always on. The servos follow the same path each time, so their power cancels out."
+        ]
+      }
+    ],
+    code: {
+      title: "fault injection, simplified",
+      text: "# pantilt/fault.py: run every frame clean and faulty\n\ndef flip_bits(arr, k, rng):\n    \"\"\"Copy of a uint8 array with k random bits flipped.\"\"\"\n    a = np.array(arr, dtype=np.uint8, copy=True)\n    flat = a.reshape(-1)\n    flips = []\n    for p in rng.choice(flat.size * 8, size=k, replace=False):\n        byte, bit = int(p) // 8, int(p) % 8\n        flat[byte] ^= np.uint8(1 << bit)\n        flips.append((byte, bit))\n    return a, flips\n\ndef classify(self, x):\n    golden_q = self.clf.infer_raw(x) # clean answer\n    if self.mode == \"input\":         # corrupt the image\n        xf, flips = flip_bits(x, self.bits, self.rng)\n        faulty_q = self.clf.infer_raw(xf)\n    else:                            # corrupt the output\n        faulty_q, flips = flip_bits(\n            golden_q, self.bits, self.rng)\n    golden = self.clf.dequant(golden_q)\n    faulty = self.clf.dequant(faulty_q)\n    self._record(golden, faulty, ...) # compare, log\n    return faulty"
+    }
   },
   {
     slug: "sample-project-05",
