@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="Placeholder image">
-  <rect width="800" height="400" fill="#0f2240"/>
-  <path d="M0 0L800 400M800 0L0 400" stroke="#1e3a5f" stroke-width="2"/>
-  <rect x="270" y="170" width="260" height="60" fill="#0f2240"/>
-  <text x="400" y="208" text-anchor="middle" fill="#8892b0" font-family="monospace" font-size="24">your image here</text>
-</svg>

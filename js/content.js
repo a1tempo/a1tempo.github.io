@@ -855,13 +855,125 @@ window.PROJECTS = [
     }
   },
   {
-    slug: "sample-project-06",
-    title: "Sample_Project_06",
-    tagline: "One line on what this project does.",
-    start: "2024-01",
-    end: "2024-05",
-    stack: ["Tool"],
-    description: ["Placeholder. What was the problem, what did you build, and how did it turn out?"],
+    slug: "reaction-time-game",
+    title: "Reaction_Time_Game",
+    tagline: "A reaction-time game built as an ASIC: a Verilog state machine taken to a GF180 layout and approved for tapeout on a multi-project wafer.",
+    start: "2024-08",
+    end: "2024-12",
+    role: "FSM RTL, testbench and verification, layout and tapeout flow, standard cells",
+    facts: [
+      {
+        label: "team",
+        value: "with Javier Garcia-Renteria and Luke Guenthner"
+      }
+    ],
+    stack: [
+      "Verilog",
+      "GF180MCU (open-source PDK)",
+      "Caravel user project",
+      "KLayout",
+      "Cadence Virtuoso / Layout GXL",
+      "DRC / LVS / extraction"
+    ],
+    stats: [
+      {
+        value: "5",
+        label: "FSM states"
+      },
+      {
+        value: "15-bit",
+        label: "reaction time in ms"
+      },
+      {
+        value: "5 s",
+        label: "timeout"
+      },
+      {
+        value: "4",
+        label: "testbench scenarios"
+      },
+      {
+        value: "GF180",
+        label: "multi-project wafer"
+      },
+      {
+        value: "3",
+        label: "people on the team"
+      }
+    ],
+    description: [
+      "A digital game that measures how fast a player reacts. After the player presses start, the chip waits a random, unpredictable delay, gives a cue, and counts the milliseconds until the button press. If no press comes within 5 seconds, it times out.",
+      "We wrote the game as a Verilog state machine, verified it in simulation, and hardened it into a layout in the open-source GF180 process. It earned tapeout approval on a multi-project wafer. I worked across the whole flow: the RTL, the testbench, the layout and tapeout steps, and separately a set of standard cells."
+    ],
+    diagram: {
+      title: "the state machine",
+      text: "+---------------------- game state machine ----------------------+\n|                                                                |\n| IDLE                                                           |\n|   |  start                                                     |\n|   v                                                            |\n| WAIT_CUE      waits a random delay                             |\n|   |  cue                                                       |\n|   v                                                            |\n| REACT         counts ms --- no press in 5 s ---> TIMEOUT       |\n|   |  button press                                  |           |\n|   v                                                 |          |\n| DONE_SCREEN   shows the time  <---------------------+          |\n|   |  reset                                                     |\n|   +--> back to IDLE                                            |\n|                                                                |\n| outputs: reaction_time_ms (15 bits), timeout (1 bit)           |\n|                                                                |\n+----------------------------------------------------------------+"
+    },
+    sections: [
+      {
+        title: "the design",
+        items: [
+          "Inputs: start, cue, button press and done, plus clock and reset.",
+          "Outputs: the reaction time in milliseconds (15 bits) and a timeout flag.",
+          "IDLE waits for start. WAIT_CUE holds for a random delay from an on-chip random number generator, so the player can't anticipate the cue.",
+          "REACT counts until the button press, or gives up after 5 seconds and moves to TIMEOUT.",
+          "DONE_SCREEN shows the result until reset, then returns to IDLE."
+        ]
+      },
+      {
+        title: "verification",
+        paragraphs: [
+          "The testbench runs the game through four scenarios and logs every state change with the inputs and outputs, so each transition can be checked."
+        ],
+        items: [
+          "Fast response: 49 ms from cue to press.",
+          "Average response: 84 ms.",
+          "Slow response: 184 ms.",
+          "No response: the game waits out the 5-second limit."
+        ],
+        wide: true,
+        images: [
+          {
+            src: "assets/reaction-game/testbench.webp",
+            alt: "Simulation log for four scenarios, showing time, state, inputs and reaction_time_ms, with readings of 49, 84 and 184 ms.",
+            caption: "Simulation log: each scenario steps through IDLE, wait for cue, REACT and the done screen."
+          }
+        ]
+      },
+      {
+        title: "layout and tapeout",
+        paragraphs: [
+          "The design was hardened into a Caravel user project in the open-source GF180MCU process, checked, and approved for tapeout on a multi-project wafer shuttle. That year the shuttle program lost its funding, so our chips weren't fabricated with the class. Our professor later found new funding for the run."
+        ],
+        images: [
+          {
+            src: "assets/reaction-game/layout-design.webp",
+            alt: "KLayout view of the game's hardened layout: dense rows of yellow standard cells.",
+            caption: "Our design's layout in KLayout."
+          },
+          {
+            src: "assets/reaction-game/layout-wrapper.webp",
+            alt: "KLayout view of the user project wrapper with the design placed and its I/O labelled along the edge.",
+            caption: "The design inside the user project wrapper."
+          }
+        ]
+      },
+      {
+        title: "standard cells",
+        items: [
+          "Designed standard cells by hand in a 0.5 µm process in Cadence Virtuoso and Layout GXL.",
+          "Each cell passed design rule checks (DRC), layout-versus-schematic (LVS) and parasitic extraction."
+        ]
+      },
+      {
+        title: "what I learned",
+        items: [
+          "Writing RTL that survives synthesis and layout, not just simulation.",
+          "Testing a state machine scenario by scenario, so every transition is exercised.",
+          "How a design moves from Verilog to a checked layout ready for a shared wafer, and how much depends on the program around it."
+        ]
+      }
+    ]
   },
 ];
 
