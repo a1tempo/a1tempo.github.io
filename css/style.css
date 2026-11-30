@@ -1,0 +1,648 @@
+:root {
+  --navy: #0a192f;
+  --navy-raised: #0f2240;
+  --green: #64ffda;
+  --cyan: #00ffff;
+  --glow: #7fe8e8;
+  --text: #ccd6f6;
+  --muted: #8892b0;
+  --line: 1.6rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--navy);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--text);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  line-height: var(--line);
+  font-variant-ligatures: none;
+}
+
+a { color: var(--green); text-underline-offset: 0.2em; }
+a:hover { color: var(--cyan); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+pre { margin: 0; font: inherit; }
+p { margin: 0 0 var(--line); }
+
+button {
+  font: inherit;
+  color: var(--green);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:hover { color: var(--cyan); }
+
+/* ---- Landing page foreground ---- */
+
+.foreground {
+  position: relative;
+  z-index: 2;
+  pointer-events: none; /* lets the pointer reach the fish behind the empty space */
+}
+
+.intro {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(3rem, 8vh, 6rem) clamp(1.5rem, 8vw, 8rem);
+  max-width: calc(68ch + 16vw);
+  pointer-events: auto;
+  text-shadow: 0 0 6px var(--navy), 0 0 2px var(--navy);
+}
+
+/* Two balanced columns that fill any screen: the text runs to about the middle,
+   and the photo is centred in the right side. Text and photo grow with the
+   screen, limited by its height too, so that short wide screens still fit. */
+.home .intro {
+  --line: 1.6em;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-content: center;
+  column-gap: clamp(1.5rem, 3vw, 4rem);
+  width: 100%;
+  max-width: 175ch;
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 5vh, 4rem);
+  padding-inline: clamp(1.5rem, 6vw, 8rem);
+  font-size: clamp(0.79rem, min(0.86vw, 1.365vh), 1.1rem);
+  line-height: 1.6;
+}
+
+.home .intro > section,
+.home .intro-text,
+.home .intro > noscript {
+  grid-column: 1;
+}
+
+.intro section { margin-bottom: var(--line); }
+.intro section > :last-child { margin-bottom: 0; }
+
+.prompt {
+  color: var(--green);
+  margin: 0 0 calc(var(--line) / 2);
+}
+
+h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Keep "Islam-Gomes" on one line so the name reads across. */
+.home #name {
+  display: block;
+  font-size: clamp(1.84rem, min(3.2vw, 5.35vh), 3.78rem);
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+@media (max-width: 720px) {
+  .home #name {
+    font-size: clamp(1.26rem, 6.5vw, 2.1rem);
+  }
+}
+
+.role {
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}
+
+.intro-body { display: contents; }
+
+.intro-text { min-width: 0; }
+
+/* The round photo frame, in the same green as the rest of the terminal. On hover
+   the photo shrinks slightly on a gradient and the whole frame glows, based on a
+   card from Uiverse.io by Tiagoadag, in this site's colours. */
+.portrait {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  width: clamp(7.4rem, min(12.96vw, 27.77vh), 16.7rem);
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background-image: linear-gradient(163deg, var(--green) 0%, #2b4a70 100%);
+  box-shadow: 0 0 0 5px var(--navy), 0 0 0 6px rgba(100, 255, 218, 0.3), 0 0 28px rgba(100, 255, 218, 0.14);
+  overflow: hidden;
+  transition: box-shadow 0.3s;
+}
+
+.portrait:hover {
+  box-shadow: 0 0 0 5px var(--navy), 0 0 0 6px rgba(100, 255, 218, 0.6), 0 0 34px 8px rgba(100, 255, 218, 0.4);
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.portrait:hover img { transform: scale(0.97); }
+
+.portrait-initials {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.portrait.no-photo { background: var(--navy-raised); }
+.portrait.no-photo img { display: none; }
+.portrait.no-photo .portrait-initials { display: flex; }
+
+.contact {
+  scroll-margin-top: 45vh;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25ch;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.contact-link svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+}
+
+.contact-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* On very short screens, like a phone held sideways, the text needs scrolling,
+   so the photo starts at the top and stays in view. */
+@media (min-width: 721px) and (max-height: 560px) {
+  .portrait {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+}
+
+/* On a phone there's one column: name, then photo, then the text. */
+@media (max-width: 720px) {
+  .home .intro {
+    display: flex;
+    flex-direction: column;
+    padding-block: 3rem;
+    font-size: 0.86rem;
+  }
+  .intro-text { order: 2; }
+  .portrait {
+    order: 1;
+    align-self: center;
+    width: min(33.06vw, 7.94rem);
+    flex: none;
+    margin: 0 0 calc(var(--line) * 1.25);
+  }
+}
+
+.pond-space {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ---- The pond ---- */
+
+.pond {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  font-size: clamp(12px, 1vw, 18px);
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.pond.is-live { pointer-events: auto; }
+
+/* Deep navy in the middle, turning teal in the shallows at the edges. */
+.grid {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse 78% 78% at 50% 50%, var(--navy) 46%, #0b2436 74%, #0f3238 100%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* The link is invisible: the koi is drawn on the canvas beneath it. It only
+   takes the pointer while its fish is selected. */
+.fish {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+
+.fish:focus-visible { outline: none; }
+
+.fish.is-active {
+  z-index: 4;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* The card over a fish, based on a tooltip from Uiverse.io by treecore-id, in
+   this site's colours. It rises into place, then the dates follow one by one. */
+.koi-card {
+  --rise: 1.25rem;
+  position: absolute;
+  z-index: 5;
+  /* The card's overall size: everything inside it scales with this. The 9px
+     keeps the text readable on small screens. */
+  font-size: max(9px, 0.64em);
+  width: 18em;
+  max-width: calc(100% - 16px);
+  padding: 0.75em;
+  border: 1px solid rgba(100, 255, 218, 0.35);
+  border-radius: 6px;
+  background: var(--navy-raised);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  line-height: 1.4;
+  pointer-events: none;
+  animation: koi-card-rise 0.3s ease-in both;
+}
+
+.koi-card.is-below { --rise: -1.25rem; }
+
+.koi-card-title {
+  color: var(--green);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.koi-card-rule {
+  margin: 0.5em 1.5em;
+  border-bottom: 1px solid rgba(136, 146, 176, 0.45);
+}
+
+.koi-card-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 0.25em;
+  animation: koi-card-row 0.3s ease-in both;
+}
+
+.koi-card-row.is-first { animation-delay: 0.3s; }
+.koi-card-row.is-second { animation-delay: 0.5s; }
+.koi-card-label,
+.koi-card-hint { color: var(--muted); }
+
+.koi-card-arrow {
+  position: absolute;
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border: solid rgba(100, 255, 218, 0.35);
+  border-width: 0 1px 1px 0;
+  background: var(--navy-raised);
+  transform: rotate(45deg);
+}
+
+.koi-card.is-below .koi-card-arrow {
+  top: -4px;
+  bottom: auto;
+  border-width: 1px 0 0 1px;
+}
+
+@keyframes koi-card-rise {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+}
+
+@keyframes koi-card-row {
+  from { opacity: 0; transform: translateY(0.25rem); }
+}
+
+.fps-meter {
+  position: fixed;
+  z-index: 20;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--navy);
+  color: var(--green);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+/* ---- List of links in the corner of the pond ---- */
+
+.pond-links {
+  position: absolute;
+  z-index: 6;
+  top: clamp(1rem, 3vh, 1.75rem);
+  left: clamp(1rem, 2.5vw, 2rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  background: rgba(10, 25, 47, 0.78);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  visibility: hidden;
+}
+
+.is-live .pond-links { visibility: visible; }
+
+.pond-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pond-links a { text-decoration: none; }
+.pond-links a:hover { text-decoration: underline; }
+.pond-links .prompt { margin-bottom: 0.25rem; color: var(--muted); }
+.links-site { margin-top: 0.75rem !important; }
+.links-hint { margin: 0.75rem 0 0; color: var(--muted); }
+.links-icons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.75rem !important;
+}
+/* Round social buttons that spin on hover. Based on a button from Uiverse.io by
+   McHaXYT, in this site's colours. */
+.links-icons .contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--navy-raised);
+  border: 2px solid var(--navy-raised);
+  color: var(--green);
+  cursor: pointer;
+  transition: all 0.45s;
+}
+.links-icons .contact-link:hover,
+.links-icons .contact-link:focus-visible {
+  transform: rotate(360deg);
+  transform-origin: center center;
+  background-color: var(--green);
+  border-color: var(--green);
+  color: var(--navy);
+}
+.links-icons svg { width: 22px; height: 22px; }
+.links-toggle { display: none; }
+
+@media (max-width: 700px) {
+  .pond-links { padding: 0.4rem 0.6rem; }
+  .links-toggle { display: block; }
+  .links-list { display: none; margin-top: 0.5rem; }
+  .pond-links.is-open .links-list { display: block; }
+}
+
+/* ---- Section boxes ---- */
+
+/* A thin solid outline with rounded corners. The title sits in a gap in the
+   top edge, like a label on a panel. */
+.abox {
+  position: relative;
+  margin: calc(var(--line) * 0.75) 0 calc(var(--line) * 1.25);
+  padding: calc(var(--line) * 0.9) clamp(1rem, 2.5vw, 1.5rem) calc(var(--line) * 0.75);
+  border: 1px solid rgba(100, 255, 218, 0.28);
+  border-radius: 8px;
+  background: rgba(15, 34, 64, 0.35);
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+
+.abox:hover,
+.abox:focus-within { border-color: rgba(100, 255, 218, 0.5); }
+
+.abox-title {
+  position: absolute;
+  top: 0;
+  left: clamp(0.75rem, 2vw, 1.15rem);
+  transform: translateY(-50%);
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0 0.6ch;
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--green);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abox-body > :last-child { margin-bottom: 0; }
+
+/* ---- Project subpage ---- */
+
+.project {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.crumb {
+  color: var(--muted);
+  margin-bottom: calc(var(--line) * 1.5);
+  overflow-wrap: anywhere;
+}
+
+.project-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3ch;
+  margin-bottom: calc(var(--line) * 1.5);
+}
+
+/* The title and tagline wrap beside the koi instead of pushing it below. */
+.project-head > div { flex: 1 1 32ch; min-width: 0; }
+
+.project-head h1 {
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+
+.tagline {
+  color: var(--muted);
+  margin: 0.75rem 0 0;
+}
+
+.koi-portrait {
+  display: block;
+  flex: none;
+  max-width: 100%;
+}
+
+.project-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34ch;
+  gap: 0 3ch;
+  align-items: start;
+}
+
+.project-main, .project-side { min-width: 0; }
+
+/* On large screens the info and results stay in view beside a long write-up.
+   Shorter screens scroll them normally, so their bottom is never cut off. */
+@media (min-height: 880px) {
+  .project-side {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.facts {
+  margin: 0;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0 0 calc(var(--line) / 2); }
+.facts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+figure { margin: 0 0 var(--line); }
+
+/* Images inside a section sit side by side when there is room. */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 2ch;
+}
+.gallery img { border: 1px solid rgba(100, 255, 218, 0.25); }
+.gallery figcaption { font-size: 0.85em; line-height: 1.5; }
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figcaption {
+  color: var(--muted);
+  margin-top: calc(var(--line) / 2);
+}
+
+/* Headline numbers: two to a row, the value large and green. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--line) / 2) 2ch;
+  margin: 0;
+}
+.stat { display: flex; flex-direction: column-reverse; }
+.stat dt { color: var(--muted); font-size: 0.8em; line-height: 1.4; }
+.stat dd {
+  margin: 0;
+  color: var(--green);
+  font-size: 1.15em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Bulleted points in a project box, marked with a terminal-style dash. */
+.points {
+  list-style: none;
+  margin: 0 0 var(--line);
+  padding: 0;
+}
+.points li {
+  position: relative;
+  padding-left: 2ch;
+  margin-bottom: calc(var(--line) / 3);
+}
+.points li::before {
+  content: "-";
+  position: absolute;
+  left: 0;
+  color: var(--green);
+}
+
+.code.diagram { color: var(--glow); font-size: 0.85em; line-height: 1.3; }
+
+.code {
+  overflow-x: auto;
+  color: var(--green);
+  white-space: pre;
+  line-height: var(--line);
+}
+
+.project-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1ch 3ch;
+}
+
+@media (max-width: 860px) {
+  .project-columns { grid-template-columns: minmax(0, 1fr); }
+  /* On one column, the info and headline numbers come before the write-up. */
+  .project-side { position: static; order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .koi-card,
+  .koi-card-row { animation: none; }
+  .links-icons .contact-link:hover,
+  .links-icons .contact-link:focus-visible { transform: none; }
+}
