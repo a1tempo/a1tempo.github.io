@@ -30,6 +30,7 @@ window.SITE = {
 //   start        when it began, as "YYYY-MM" (for example "2026-01")
 // Optional:
 //   end          when it finished, as "YYYY-MM"; leave it out to show "Present"
+//   listLast     true to keep it at the bottom of the list, whatever its dates
 //   role, stack (array), links (array of {label, href}),
 //   facts        more rows for the info box (array of {label, value})
 //   stats        headline numbers (array of {value, label})
@@ -40,6 +41,7 @@ window.SITE = {
 window.PROJECTS = [
   {
     slug: "ascii-pond-portfolio",
+    listLast: true,
     title: "ASCII_Pond_Portfolio",
     tagline: "This site: a terminal-style portfolio over a koi pond drawn entirely in characters, where every koi is a project.",
     start: "2026-11",
@@ -977,7 +979,10 @@ window.PROJECTS = [
   },
 ];
 
-// Newest first: ongoing projects, then by end date, then by start date. Both
-// the pond's list and the subpages' previous and next links use this order.
+// Newest first: ongoing projects, then by end date, then by start date.
+// Projects marked listLast go to the bottom. Both the pond's list and the
+// subpages' previous and next links use this order.
 const projectRecency = (project) => (project.end || "9999-99") + (project.start || "");
-window.PROJECTS.sort((a, b) => projectRecency(b).localeCompare(projectRecency(a)));
+window.PROJECTS.sort((a, b) =>
+  Number(Boolean(a.listLast)) - Number(Boolean(b.listLast)) ||
+  projectRecency(b).localeCompare(projectRecency(a)));
